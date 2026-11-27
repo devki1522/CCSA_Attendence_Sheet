@@ -1,0 +1,12 @@
+
+
+
+CREATE TABLE IF NOT EXISTS attendees(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    first_name TEXT NOT NULL,
+    last_name TEXT NOT NULL,
+    student_number INTEGER NOT NULL UNIQUE,
+    email TEXT NOT NULL,
+    checked_in_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    
+);
