@@ -41,20 +41,43 @@ int main(){
         }
 
         const auto form = req.get_body_params();
-        const char* name = form.get("name");
+        const char* firstName = form.get("firstname");
+        const char* lastName = form.get("lastname");
         const char* studentNumber = form.get("studentNumber");
         const char* email = form.get("email");
 
-        if (name == nullptr || studentNumber == nullptr || email == nullptr ||
-        name[0] == '\0' || studentNumber[0] == '\0' || email[0] == '\0') {
+        if (firstName == nullptr || studentNumber == nullptr || email == nullptr ||
+        firstName[0] == '\0' || studentNumber[0] == '\0' || email[0] == '\0') {
         res.code = 400;
         res.write("Name, Student Number and Email are required.");
         } else {
         res.write("Check-in received. Thank you for attending.");
         }
 
-    res.end();
+        res.end();
         
+    });
+
+    CROW_ROUTE(app, "/login").methods(HTTPMethod::GET, HTTPMethod::POST)
+    ([]( request& req, response& res){
+        if(req.method == HTTPMethod::GET){
+            sendFile(res, "public/login.html", "Text/Html");
+            return;
+        }
+      
+
+        const auto form = req.get_body_params();
+        const char* inputUsername = form.get("username");
+        const char* inputPassword = form.get("password");
+
+         const char* userName = "admin";
+        const char* password = "CCSA@123";
+
+        if(string(inputUsername) == string(userName) && string(inputPassword) == string(password)){
+            // load the attendence sheet probably from a database.
+        } 
+
+        res.end();
     });
 
     CROW_ROUTE(app, "/health")([]{
