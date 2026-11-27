@@ -24,6 +24,26 @@ void sendFile(response& res, const string& filename, const string& contentType)
 	res.end();
 }
 
+string htmlEscape(const unsigned char* value)
+{
+    if (value == nullptr) {
+        return "";
+    }
+
+    string escaped;
+    for (const unsigned char* p = value; *p != '\0'; ++p) {
+        switch (*p) {
+            case '&':  escaped += "&amp;";  break;
+            case '<':  escaped += "&lt;";   break;
+            case '>':  escaped += "&gt;";   break;
+            case '"':  escaped += "&quot;"; break;
+            case '\'': escaped += "&#39;";  break;
+            default:   escaped += static_cast<char>(*p); break;
+        }
+    }
+    return escaped;
+}
+
 
 int main(){
 
@@ -72,7 +92,8 @@ int main(){
             const char* lastName = form.get("lastname");
             const char* studentNumber = form.get("studentNumber");
             const char* email = form.get("email");
-
+            
+            //make sure the input are not empty strings
             if (firstName == nullptr || lastName == nullptr || studentNumber == nullptr || email == nullptr ||
                 firstName[0] == '\0' || lastName[0] == '\0' || studentNumber[0] == '\0' || email[0] == '\0') {
                 res.code = 400;
@@ -80,6 +101,7 @@ int main(){
             } else {
                 sqlite3_stmt* statement = nullptr;
 
+                // create a sql inquiry 
                 const char* sql = 
                 "INSERT INTO attendees "
                 "(first_name, last_name, student_number, email)"
@@ -125,14 +147,74 @@ int main(){
         const char* userName = "admin";
         const char* password = "CCSA@123";
 
+        //make sure the inputs are not empty.
         if(inputUsername == nullptr || inputPassword == nullptr || inputUsername[0] == '\0' || inputPassword[0] == '\0'){
             res.code = 400;
             res.write("username and password are required.");
-        }else if(string(inputUsername) != userName || string(inputPassword) != password){
+
+        }
+
+        // make sure the credentials match
+        else if(string(inputUsername) != userName || string(inputPassword) != password){
             res.code = 401;
             res.write("username or password is incorrect.");
-        }else{
-            res.write("Login accepted.");
+        }
+        
+        // load the database and print out the attendence sheet
+        else{
+
+            const char* sql =
+            "SELECT first_name, last_name, student_number, email, checked_in_at "
+            "FROM attendees ORDER BY checked_in_at DESC;";
+
+            sqlite3_stmt* statement = nullptr;
+
+            if(sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK){
+                res.code = 500;
+                res.write("could not load the list.");
+            }
+
+            else{
+                ostringstream attendeeList;
+                attendeeList << "<!doctype html><html lang=\"en\"><head>"
+                             << "<meta charset=\"utf-8\"><title>Attendees</title>"
+                             << "</head><body><main><h1>Attendees</h1>"
+                             << "<table><thead><tr>"
+                             << "<th>First name</th><th>Last name</th>"
+                             << "<th>Student number</th><th>Email</th><th>Checked in</th>"
+                             << "</tr></thead><tbody>";
+
+                int result;
+                
+
+                //transfer the data from the databse to attendeeList for printing
+                while((result = sqlite3_step(statement)) == SQLITE_ROW){
+                    attendeeList
+                        << "<tr><td>" << htmlEscape(sqlite3_column_text(statement, 0)) << "</td>"
+                        << "<td>" << htmlEscape(sqlite3_column_text(statement, 1)) << "</td>"
+                        << "<td>" << sqlite3_column_int64(statement, 2) << "</td>"
+                        << "<td>" << htmlEscape(sqlite3_column_text(statement, 3)) << "</td>"
+                        << "<td>" << htmlEscape(sqlite3_column_text(statement, 4)) << "</td></tr>";
+                }
+
+                attendeeList << "</tbody></table>"
+                             << "<p><a href=\"/\">Back to main page</a></p>"
+                             << "</main></body></html>";
+
+                sqlite3_finalize(statement);
+
+                if(result != SQLITE_DONE){
+                    res.code = 500;
+                    res.write("could not read records.");
+                }
+                
+                //print the list
+                else{
+                    res.set_header("Content-Type", "text/html; charset=utf-8");
+                    res.write(attendeeList.str());
+                }
+            }
+            
         }
 
         res.end();
