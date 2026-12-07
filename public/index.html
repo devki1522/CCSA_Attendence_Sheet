@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Welcome to CyberCheck</title>
+  <meta name="theme-color" content="#07152e">
+  <title>Conestoga Cybersecurity Association</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <main>
-    <h1>Welcome to CyberCheck</h1>
-    <p>Check in for your club event here.</p>
-
-    <nav aria-label="Event options">
-    <a href="/check-in">Attendee check-in</a>
-    <a href="/login">Attendence Sheet</a>
-    
-  </nav>
+  <main class="page-shell">
+    <div class="brand"><img src="/static/ccsa-logo.png" alt="Conestoga Cybersecurity Association"></div>
+    <p class="eyebrow">Welcome to the club</p>
+    <h1>Learn. Connect. Stay secure.</h1>
+    <p class="intro">Check in for a club event or open the attendance sheet for club administrators.</p>
+    <nav class="actions" aria-label="Club options">
+      <a class="action-card" href="/check-in"><strong>Attendee check-in</strong><span>Record your attendance →</span></a>
+      <a class="action-card" href="/login"><strong>Attendance sheet</strong><span>Administrator access →</span></a>
+    </nav>
+    <footer>Conestoga Cybersecurity Association</footer>
   </main>
 </body>
 </html>

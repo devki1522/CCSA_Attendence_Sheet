@@ -22,6 +22,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 COPY public ./public
+COPY static ./static
 COPY --from=build /app/build/CCSA_Attendence_Sheet ./CCSA_Attendence_Sheet
 RUN mkdir -p /app/database && chown appuser:appuser /app/database
 

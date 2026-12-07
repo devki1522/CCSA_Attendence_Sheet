@@ -177,9 +177,13 @@ int main(){
             else{
                 ostringstream attendeeList;
                 attendeeList << "<!doctype html><html lang=\"en\"><head>"
-                             << "<meta charset=\"utf-8\"><title>Attendees</title>"
-                             << "</head><body><main><h1>Attendees</h1>"
-                             << "<table><thead><tr>"
+                             << "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+                             << "<meta name=\"theme-color\" content=\"#07152e\"><title>Attendance Sheet | CCSA</title>"
+                             << "<link rel=\"stylesheet\" href=\"/static/style.css\">"
+                             << "</head><body><main class=\"page-shell\">"
+                             << "<a class=\"brand compact\" href=\"/\" aria-label=\"Conestoga Cybersecurity Association home\"><img src=\"/static/ccsa-logo.png\" alt=\"Conestoga Cybersecurity Association\"></a>"
+                             << "<p class=\"eyebrow\">Club administration</p><h1>Attendance sheet</h1>"
+                             << "<p class=\"intro\">Recent event check-ins</p><div class=\"table-wrap\"><table><thead><tr>"
                              << "<th>First name</th><th>Last name</th>"
                              << "<th>Student number</th><th>Email</th><th>Checked in</th>"
                              << "</tr></thead><tbody>";
@@ -197,8 +201,8 @@ int main(){
                         << "<td>" << htmlEscape(sqlite3_column_text(statement, 4)) << "</td></tr>";
                 }
 
-                attendeeList << "</tbody></table>"
-                             << "<p><a href=\"/\">Back to main page</a></p>"
+                attendeeList << "</tbody></table></div>"
+                             << "<p class=\"form-footer\"><a class=\"text-link\" href=\"/\">← Back to welcome page</a></p>"
                              << "</main></body></html>";
 
                 sqlite3_finalize(statement);
